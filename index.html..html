@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Canal de Feedback - Achilles Brazil</title>
+    <style>
+        /* DESIGN ACESSÍVEL E ALTO CONTRASTE (WCAG AAA) */
+        body { 
+            font-family: Arial, sans-serif; 
+            line-height: 1.8; 
+            background-color: #ffffff; 
+            padding: 20px; 
+            color: #000000; 
+        }
+        .container { 
+            max-width: 650px; 
+            margin: auto; 
+            background: #ffffff; 
+            padding: 30px; 
+            border: 4px solid #000000; 
+            border-radius: 12px; 
+        }
+        h1 { font-size: 28px; text-decoration: underline; margin-bottom: 20px; outline: none; }
+        
+        .campo { margin-bottom: 30px; }
+        
+        label { 
+            display: block; 
+            font-weight: bold; 
+            font-size: 22px; 
+            margin-bottom: 5px; 
+        }
+        
+        input, textarea, select { 
+            width: 100%; 
+            padding: 15px; 
+            font-size: 20px; 
+            border: 2px solid #000000; 
+            border-radius: 6px; 
+            box-sizing: border-box; 
+            background-color: #fff; 
+            color: #000; 
+        }
+
+        /* Destaque para navegação por teclado */
+        input:focus, textarea:focus, select:focus { 
+            outline: 5px solid #0056b3; 
+            background-color: #ffffcc; 
+        }
+
+        .ajuda { 
+            display: block; 
+            font-size: 16px; 
+            color: #000000; 
+            margin-bottom: 10px; 
+            font-weight: bold; 
+        }
+
+        button { 
+            padding: 20px; 
+            font-size: 24px; 
+            font-weight: bold; 
+            border: none; 
+            border-radius: 8px; 
+            width: 100%; 
+            margin-top: 15px; 
+            transition: 0.3s; 
+            cursor: pointer;
+        }
+
+        button:enabled { 
+            background-color: #000000; 
+            color: #ffffff; 
+        }
+
+        button:disabled { 
+            background-color: #cccccc; 
+            color: #666666; 
+            cursor: not-allowed; 
+        }
+
+        /* TELA DE SUCESSO (ESCONDIDA POR PADRÃO) */
+        #tela-sucesso {
+            display: none; 
+            text-align: center;
+            padding: 40px 10px;
+        }
+        .icone-sucesso {
+            font-size: 60px;
+            display: block;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<main class="container">
+    
+    <div id="area-formulario">
+        <h1 id="titulo-pagina" tabindex="-1">Canal de Sugestões e Reclamações</h1>
+        <p style="font-size: 18px;">Preencha os campos abaixo. A Coordenação Achilles Brazil analisará sua mensagem.</p>
+
+        <div id="status-formulario" aria-live="polite" style="position: absolute; width: 1px; height: 1px; overflow: hidden;"></div>
+
+        <form id="formFeedback" action="https://api.web3forms.com/submit" method="POST">
+            
+            <input type="hidden" name="access_key" value="6963adb2-7db8-4bf8-9d05-ad0a933d1167">
+            
+            <input type="hidden" name="subject" value="Novo Feedback - Achilles Brazil">
+            <input type="hidden" name="from_name" value="Sistema de Atendimento">
+            
+            <input type="checkbox" name="botcheck" class="hidden" style="display: none;">
+            
+            <input type="hidden" id="link_whatsapp" name="Link de Resposta Direta (WhatsApp)" value="">
+
+            <div class="campo">
+                <label for="nome">Nome Completo (Obrigatório):</label>
+                <span class="ajuda">⚠️ Digite nome e sobrenome.</span>
+                <input type="text" id="nome" name="Nome do Atleta" required oninput="gerarLinks()">
+            </div>
+
+            <div class="campo">
+                <label for="telefone">Telefone Celular/WhatsApp (Obrigatório):</label>
+                <span class="ajuda">⚠️ Digite o DDD e o número (11 dígitos, apenas números).</span>
+                <input type="tel" id="telefone" name="WhatsApp" pattern="[0-9]{11}" required oninput="gerarLinks()">
+            </div>
+
+            <div class="campo">
+                <label for="email">E-mail para Contato (Obrigatório):</label>
+                <input type="email" id="email" name="email" required>
+            </div>
+
+            <div class="campo">
+                <label for="categoria">Categoria do Feedback (Obrigatório):</label>
+                <select id="categoria" name="Categoria" required>
+                    <option value="" disabled selected>Escolha uma categoria</option>
+                    <option value="Sugestão">1. Sugestão</option>
+                    <option value="Reclamação">2. Reclamação</option>
+                    <option value="Elogio">3. Elogio</option>
+                    <option value="Dúvida">4. Dúvida</option>
+                    <option value="Outros">5. Outros</option>
+                </select>
+            </div>
+
+            <div class="campo">
+                <label for="titulo_mensagem">Título da sua Mensagem:</label>
+                <input type="text" id="titulo_mensagem" name="Assunto" required>
+            </div>
+
+            <div class="campo">
+                <label for="mensagem">Detalhes da sua mensagem:</label>
+                <textarea id="mensagem" name="Mensagem Completa" rows="6" required></textarea>
+            </div>
+
+            <button type="submit" id="btnEnviar" disabled aria-label="Enviar sua mensagem para a coordenação">
+                Enviar agora
+            </button>
+        </form>
+    </div>
+
+    <div id="tela-sucesso" role="alert" aria-live="assertive">
+        <span class="icone-sucesso" aria-hidden="true">✅</span>
+        <h2 id="msg-sucesso-titulo" tabindex="-1" style="outline: none;">Mensagem Enviada com Sucesso!</h2>
+        <p style="font-size: 20px; margin-top: 20px;">Agradecemos o seu feedback.</p>
+        <p style="font-size: 20px;">A <strong>Coordenação Achilles Brazil</strong> entrará em contato por um dos canais informados assim que as informações forem analisadas.</p>
+        
+        <button onclick="window.location.reload()" style="background-color: #000; color: #fff; margin-top: 30px; border: 2px solid #000;">
+            Enviar outra mensagem
+        </button>
+    </div>
+
+</main>
+
+<script>
+    // Foco inicial para acessibilidade
+    window.onload = () => { document.getElementById('titulo-pagina').focus(); };
+
+    const form = document.getElementById('formFeedback');
+    const btn = document.getElementById('btnEnviar');
+    const areaForm = document.getElementById('area-formulario');
+    const telaSucesso = document.getElementById('tela-sucesso');
+
+    // Gera o link de resposta automática para o WhatsApp do Coordenador
+    function gerarLinks() {
+        const nome = document.getElementById('nome').value;
+        const tel = document.getElementById('telefone').value;
+        if(tel.length === 11) {
+            const mensagemZap = encodeURIComponent(`Olá ${nome}, aqui é da Coordenação Achilles Brazil. Estamos entrando em contato sobre a sua mensagem enviada pelo nosso canal de feedback.`);
+            document.getElementById('link_whatsapp').value = `https://wa.me/55${tel}?text=${mensagemZap}`;
+        }
+    }
+
+    // Habilita o botão apenas quando tudo estiver preenchido corretamente
+    form.addEventListener('input', () => {
+        btn.disabled = !form.checkValidity();
+    });
+
+    // Envia os dados sem sair da página usando a API do Web3Forms
+    form.onsubmit = async (e) => {
+        e.preventDefault();
+        btn.disabled = true;
+        btn.textContent = "Enviando...";
+
+        const formData = new FormData(form);
+        
+        try {
+            const response = await fetch(form.action, {
+                method: 'POST',
+                body: formData,
+                headers: { 'Accept': 'application/json' }
+            });
+            
+            if (response.ok) {
+                // Troca de tela visualmente
+                areaForm.style.display = 'none';
+                telaSucesso.style.display = 'block';
+                // Move o foco para a mensagem de sucesso para leitores de tela
+                document.getElementById('msg-sucesso-titulo').focus();
+            } else {
+                throw new Error();
+            }
+            
+        } catch (error) {
+            alert('Ocorreu um erro ao enviar. Por favor, verifique sua conexão ou a chave do formulário.');
+            btn.disabled = false;
+            btn.textContent = "Enviar agora";
+        }
+    };
+</script>
+
+</body>
+</html>
